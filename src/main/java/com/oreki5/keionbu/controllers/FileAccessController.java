@@ -16,7 +16,7 @@ import com.oreki5.keionbu.services.FileManagementService;
 
 @RestController
 @RequestMapping("/api/v1/files")
-@CrossOrigin
+@CrossOrigin("*")
 public class FileAccessController {
 
     @Autowired

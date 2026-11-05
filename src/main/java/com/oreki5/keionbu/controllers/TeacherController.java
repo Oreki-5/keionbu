@@ -32,7 +32,7 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("api/v1")
-@CrossOrigin
+@CrossOrigin("*")
 public class TeacherController {
 
     @Autowired

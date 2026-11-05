@@ -30,15 +30,18 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        
-        http.csrf(e -> e.disable()).authorizeHttpRequests(request -> {
-            request.requestMatchers("/", "/api/v1/users/**","/swagger-ui/**", "/v3/api-docs/**", "/health").permitAll();
-            request.requestMatchers("/api/v1/lessons/**", 
-                                    "/api/v1/teachers/**", 
-                                    "/api/v1/assignments",
-                                    "/api/v1/assignments/**").hasAnyRole("STUDENT", "TEACHER");
-            request.anyRequest().authenticated();
-        })
+
+        http.csrf(e -> e.disable())
+                .cors(Customizer.withDefaults())
+                .authorizeHttpRequests(request -> {
+                    request.requestMatchers("/", "/api/v1/users/**", "/swagger-ui/**", "/v3/api-docs/**", "/health")
+                            .permitAll();
+                    request.requestMatchers("/api/v1/lessons/**",
+                            "/api/v1/teachers/**",
+                            "/api/v1/assignments",
+                            "/api/v1/assignments/**").hasAnyRole("STUDENT", "TEACHER");
+                    request.anyRequest().authenticated();
+                })
                 .formLogin(form -> form.disable())
                 .httpBasic(Customizer.withDefaults())
                 .addFilterBefore(jwtAuthConfig, UsernamePasswordAuthenticationFilter.class)
@@ -62,23 +65,20 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder(12);
     }
 
-
-
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration;
         configuration = new CorsConfiguration();
 
-        
-        configuration.setAllowedOrigins(Arrays.asList("")); // List of origins will go here
+        configuration.setAllowedOrigins(Arrays.asList("http://localhost:5173"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "OPTIONS", "PUT", "DELETE"));
         configuration.setAllowCredentials(true);
-
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
 
         return source;
     }
+
 }

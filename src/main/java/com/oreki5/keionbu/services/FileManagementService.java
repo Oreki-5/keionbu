@@ -7,8 +7,11 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.Calendar;
+import java.util.Date;
 
 import javax.management.InvalidAttributeValueException;
+import org.springframework.http.HttpStatus;
 
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +26,10 @@ import com.oreki5.keionbu.repositories.AssignmentsRepo;
 import com.oreki5.keionbu.repositories.FileMetaDataRepo;
 import com.oreki5.keionbu.repositories.LessonsRepo;
 import com.oreki5.keionbu.utils.StorageDirEnum;
+
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
+import software.amazon.awssdk.services.s3.presigner.model.PresignedGetObjectRequest;
 
 @Service
 public class FileManagementService {
@@ -89,28 +96,10 @@ public class FileManagementService {
         return metadataRepo.save(metadata);
     }
 
-    public byte[] downloadFile(FileMetaData metadata) throws FileNotFoundException {
+    public String downloadFile(FileMetaData metadata) throws FileNotFoundException {
 
         return s3Service.downloadFile(metadata);
 
-        // Path filePath = Paths.get(STORAGE_DIR + subDir.getPath());
-
-        // filePath =
-        // filePath.resolve(metadata.originalName()).normalize().toAbsolutePath();
-
-        // Path rootPath = Paths.get(STORAGE_DIR +
-        // subDir.getPath()).normalize().toAbsolutePath();
-
-        // if (!filePath.startsWith(rootPath)) {
-        // throw new SecurityException("security risk");
-        // }
-
-        // var file = new File(filePath.toString());
-
-        // if (!file.exists()) {
-        // throw new FileNotFoundException("file not found");
-        // }
-        // return file;
     }
 
     public void deleteFile(FileMetaData metadata) {
@@ -123,22 +112,29 @@ public class FileManagementService {
 
     }
 
-    public ResponseEntity<byte[]> getAssignmentLessonFile(String id) throws FileNotFoundException {
+    public ResponseEntity<String> getAssignmentLessonFile(String id) throws FileNotFoundException {
         FileMetaData metaData = assignmentsRepo.findById(id).orElseThrow().getLesson().getLessonFile();
-        byte[] fileBody = downloadFile(metaData);
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachement; filename=\"" + metaData.originalName() + "\"")
-                .body(fileBody);
+        String fileBody = downloadFile(metaData);
+
+        return new ResponseEntity<>(fileBody, HttpStatus.OK);
+        // byte[] fileBody = downloadFile(metaData);
+        // return ResponseEntity.ok()
+        // .header(HttpHeaders.CONTENT_DISPOSITION, "attachement; filename=\"" +
+        // metaData.originalName() + "\"")
+        // .body(fileBody);
 
     }
 
-    public ResponseEntity<byte[]> getSubmmissionFile(String id) throws FileNotFoundException {
+    public ResponseEntity<String> getSubmmissionFile(String id) throws FileNotFoundException {
 
         FileMetaData metaData = assignmentsRepo.findById(id).orElseThrow().getSubmission();
-        byte[] fileBody = downloadFile(metaData);
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachement; filename=\"" + metaData.originalName() + "\"")
-                .body(fileBody);
+        // byte[] fileBody = downloadFile(metaData);
+        String fileBody = downloadFile(metaData);
+        // return ResponseEntity.ok()
+        // .header(HttpHeaders.CONTENT_DISPOSITION, "attachement; filename=\"" +
+        // metaData.originalName() + "\"")
+        // .body(fileBody);
+        return new ResponseEntity<>(fileBody, HttpStatus.OK);
     }
 
 }

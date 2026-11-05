@@ -11,7 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
 @RequestMapping("/")
-@CrossOrigin
+@CrossOrigin("*")
 public class PageController {
 
     @GetMapping
