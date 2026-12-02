@@ -134,7 +134,7 @@ public class TeacherController {
 
     }
     @GetMapping("/assignments/{id}")
-    @PreAuthorize("hasAnyRole('STUDENT','TEACHER') and @preAuthService.isAssignmentOwner(#id)")
+    @PreAuthorize("hasAnyRole('STUDENT','TEACHER') and @preAuthService.isAssignmentLessonAccessible(#id)")
     public ResponseEntity<AssignmentsResponse> getAssignmentDetails(@PathVariable String id) {
         return new ResponseEntity<>(teachersService.getAssignmentDetails(id), HttpStatus.OK);
 
